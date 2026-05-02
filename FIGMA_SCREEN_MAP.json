@@ -1,0 +1,140 @@
+{
+  "project": "IL Real Estate OS",
+  "source_ui_file": "D:/works/general/Z1/برامج/il/public/index.html",
+  "frames": {
+    "desktop": { "width": 1440, "height": 1024, "name": "Desktop Base" },
+    "mobile": { "width": 390, "height": 844, "name": "Mobile Base" }
+  },
+  "app_shell": {
+    "sidebar_width": 252,
+    "topbar_height": 56,
+    "page_padding": "22 24",
+    "direction": "rtl"
+  },
+  "tokens": {
+    "light": {
+      "primary": "#0A3D62",
+      "primaryLight": "#1A5F9E",
+      "success": "#22C55E",
+      "error": "#EF4444",
+      "background": "#F1F5F9",
+      "surface": "#FFFFFF",
+      "border": "#E2E8F0",
+      "text": "#0F172A",
+      "muted": "#64748B",
+      "faintText": "#94A3B8"
+    },
+    "dark": {
+      "background": "#0F172A",
+      "surface": "#1E293B",
+      "border": "#334155",
+      "text": "#F8FAFC",
+      "muted": "#94A3B8",
+      "faintText": "#475569"
+    },
+    "typography": {
+      "fontFamily": "IBM Plex Sans Arabic",
+      "baseBody": 13,
+      "pageTitle": 20,
+      "cardTitle": 13.5,
+      "label": 11
+    }
+  },
+  "screens": [
+    { "id": "login", "title": "Login", "group": "auth" },
+    { "id": "director-portal", "title": "Director Portal", "group": "portal" },
+    { "id": "marketing-portal", "title": "Marketing Portal", "group": "portal" },
+    { "id": "sales-portal", "title": "Sales Portal", "group": "portal" },
+    { "id": "simple-portal", "title": "Simple Portal", "group": "portal" },
+    { "id": "dashboard", "title": "Dashboard", "group": "core" },
+    { "id": "clients", "title": "Clients", "group": "crm" },
+    { "id": "units", "title": "Units", "group": "inventory" },
+    { "id": "tasks", "title": "Tasks", "group": "operations" },
+    { "id": "campaigns", "title": "Campaigns", "group": "marketing" },
+    { "id": "ad-requests", "title": "Ad Requests", "group": "marketing" },
+    { "id": "messages", "title": "Messages", "group": "communication" },
+    { "id": "visits", "title": "Visits", "group": "sales" },
+    { "id": "storage", "title": "Storage", "group": "files" },
+    { "id": "team", "title": "Team", "group": "admin" },
+    { "id": "profile", "title": "Profile", "group": "user" },
+    { "id": "settings", "title": "Settings", "group": "admin" },
+    { "id": "approvals", "title": "Approvals", "group": "admin" },
+    { "id": "logs", "title": "Audit Logs", "group": "admin" },
+    { "id": "activity", "title": "Sales Activity", "group": "sales" }
+  ],
+  "navigation_by_role": {
+    "director": [
+      "director-portal",
+      "dashboard",
+      "clients",
+      "units",
+      "tasks",
+      "campaigns",
+      "ad-requests",
+      "messages",
+      "visits",
+      "storage",
+      "team",
+      "approvals",
+      "logs",
+      "settings",
+      "profile"
+    ],
+    "marketing": [
+      "marketing-portal",
+      "dashboard",
+      "clients",
+      "units",
+      "tasks",
+      "campaigns",
+      "ad-requests",
+      "messages",
+      "storage",
+      "profile"
+    ],
+    "sales": [
+      "sales-portal",
+      "dashboard",
+      "clients",
+      "units",
+      "tasks",
+      "ad-requests",
+      "visits",
+      "activity",
+      "messages",
+      "profile"
+    ],
+    "other": [
+      "simple-portal",
+      "tasks",
+      "messages",
+      "storage",
+      "profile"
+    ]
+  },
+  "core_components": [
+    "Sidebar",
+    "Topbar",
+    "SearchBar",
+    "StatCard",
+    "Table",
+    "Tabs",
+    "Badge",
+    "Modal",
+    "Toast",
+    "NotificationDropdown",
+    "Avatar",
+    "Button",
+    "Input",
+    "Select",
+    "Textarea",
+    "AIChatFloatingWidget"
+  ],
+  "figma_pages_plan": [
+    "00-Foundations",
+    "01-Components",
+    "02-Screens-Desktop",
+    "03-Screens-Mobile",
+    "04-Prototypes-Flows"
+  ]
+}

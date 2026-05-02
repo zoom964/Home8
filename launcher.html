@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>IL Real Estate OS — Launcher</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'IBM Plex Sans Arabic',sans-serif;background:#0A3D62;min-height:100vh;display:flex;align-items:center;justify-content:center;color:#fff}
+.wrap{width:100%;max-width:520px;padding:24px}
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:40px 36px;backdrop-filter:blur(12px);text-align:center}
+.logo{width:72px;height:72px;background:#fff;border-radius:18px;display:flex;align-items:center;justify-content:center;color:#0A3D62;font-weight:900;font-size:30px;margin:0 auto 24px;box-shadow:0 8px 32px rgba(0,0,0,.2)}
+h1{font-size:24px;font-weight:800;margin-bottom:6px}
+.sub{font-size:13.5px;opacity:.65;margin-bottom:32px;line-height:1.7}
+/* status */
+.status-box{background:rgba(0,0,0,.2);border-radius:14px;padding:20px 24px;margin-bottom:24px;display:flex;align-items:center;gap:14px;text-align:right}
+.dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;transition:.3s}
+.dot.checking{background:#F59E0B;animation:pulse 1s infinite}
+.dot.online{background:#22C55E}
+.dot.offline{background:#EF4444}
+.status-lbl{font-size:13px;font-weight:600}
+.status-msg{font-size:12px;opacity:.6;margin-top:2px}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 28px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;border:none;font-family:inherit;transition:.15s;width:100%;margin-bottom:10px}
+.btn-go{background:#fff;color:#0A3D62}
+.btn-go:hover{background:#f0f4f8;transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,0,0,.15)}
+.btn-go:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-cmd{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.15)}
+.btn-cmd:hover{background:rgba(255,255,255,.18)}
+/* cmd box */
+.cmd-section{display:none;margin-top:20px;text-align:right}
+.cmd-section.show{display:block}
+.cmd-title{font-size:12px;opacity:.5;margin-bottom:10px;font-weight:600;letter-spacing:.5px}
+.cmd-box{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:10px;direction:ltr}
+.cmd-text{flex:1;font-family:monospace;font-size:13px;color:#4ADE80;word-break:break-all}
+.copy-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:#fff;padding:5px 12px;border-radius:7px;font-size:11px;cursor:pointer;font-family:inherit;transition:.15s;flex-shrink:0}
+.copy-btn:hover{background:rgba(255,255,255,.2)}
+.copy-btn.done{background:rgba(34,197,94,.2);border-color:#22C55E;color:#4ADE80}
+/* tech stack */
+.tech{margin-top:28px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1)}
+.tech-title{font-size:11px;opacity:.35;font-weight:700;letter-spacing:1.5px;margin-bottom:14px;text-transform:uppercase}
+.tech-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tech-item{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px 14px;text-align:right;display:flex;align-items:center;gap:10px}
+.tech-icon{font-size:18px;flex-shrink:0}
+.tech-name{font-size:12px;font-weight:700}
+.tech-desc{font-size:10.5px;opacity:.5;margin-top:1px}
+/* auto redirect */
+.countdown{font-size:12px;opacity:.5;margin-top:12px}
+.countdown span{color:#4ADE80;font-weight:700}
+/* retry */
+.retry-link{font-size:12px;opacity:.5;cursor:pointer;margin-top:10px;display:inline-block;text-decoration:underline}
+.retry-link:hover{opacity:.8}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner{width:16px;height:16px;border:2px solid rgba(10,61,98,.2);border-top-color:#0A3D62;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="logo">IL</div>
+    <h1>IL Real Estate OS</h1>
+    <p class="sub">نظام متكامل لإدارة العمليات العقارية<br>عملاء · وحدات · مبيعات · تسويق · فريق</p>
+
+    <!-- Status -->
+    <div class="status-box">
+      <div class="dot checking" id="dot"></div>
+      <div>
+        <div class="status-lbl" id="status-lbl">جاري التحقق من السيرفر...</div>
+        <div class="status-msg" id="status-msg">localhost:3001</div>
+      </div>
+    </div>
+
+    <!-- Go Button -->
+    <button class="btn btn-go" id="btn-go" disabled onclick="goToApp()">
+      <div class="spinner" id="spinner"></div>
+      <span id="btn-text">جاري الفحص...</span>
+    </button>
+
+    <div class="countdown" id="countdown" style="display:none">
+      سيتم الفتح تلقائياً خلال <span id="sec">3</span> ثواني
+    </div>
+
+    <!-- Offline section -->
+    <div class="cmd-section" id="cmd-section">
+      <div class="cmd-title">تشغيل السيرفر على بورت 3001 — افتح CMD أو Terminal في مجلد المشروع:</div>
+
+      <div class="cmd-box" style="margin-bottom:8px">
+        <span class="cmd-text" id="cmd1">node server.js</span>
+        <button class="copy-btn" onclick="copyCmd('cmd1',this)">نسخ</button>
+      </div>
+
+      <div style="font-size:11px;opacity:.35;text-align:center;margin:6px 0">أو باستخدام npm</div>
+
+      <div class="cmd-box">
+        <span class="cmd-text" id="cmd2">npm start</span>
+        <button class="copy-btn" onclick="copyCmd('cmd2',this)">نسخ</button>
+      </div>
+
+      <button class="btn btn-cmd" style="margin-top:14px" onclick="checkServer()">
+        إعادة الفحص
+      </button>
+    </div>
+
+    <!-- Tech Stack -->
+    <div class="tech">
+      <div class="tech-title">التقنيات المستخدمة</div>
+      <div class="tech-grid">
+        <div class="tech-item">
+          <span class="tech-icon">🟢</span>
+          <div>
+            <div class="tech-name">Node.js + Express</div>
+            <div class="tech-desc">Backend API Server</div>
+          </div>
+        </div>
+        <div class="tech-item">
+          <span class="tech-icon">🗄️</span>
+          <div>
+            <div class="tech-name">SQLite (better-sqlite3)</div>
+            <div class="tech-desc">قاعدة البيانات — بدون إعداد</div>
+          </div>
+        </div>
+        <div class="tech-item">
+          <span class="tech-icon">⚛️</span>
+          <div>
+            <div class="tech-name">React 18 (CDN)</div>
+            <div class="tech-desc">Frontend SPA — بدون build</div>
+          </div>
+        </div>
+        <div class="tech-item">
+          <span class="tech-icon">🔐</span>
+          <div>
+            <div class="tech-name">JWT + bcrypt</div>
+            <div class="tech-desc">مصادقة وتشفير</div>
+          </div>
+        </div>
+        <div class="tech-item">
+          <span class="tech-icon">📦</span>
+          <div>
+            <div class="tech-name">Multer</div>
+            <div class="tech-desc">رفع الملفات</div>
+          </div>
+        </div>
+        <div class="tech-item">
+          <span class="tech-icon">⚡</span>
+          <div>
+            <div class="tech-name">Gzip Compression</div>
+            <div class="tech-desc">ضغط الاستجابات</div>
+          </div>
+        </div>
+        <div class="tech-item">
+          <span class="tech-icon">🌐</span>
+          <div>
+            <div class="tech-name">Babel Standalone</div>
+            <div class="tech-desc">JSX في المتصفح مباشرة</div>
+          </div>
+        </div>
+        <div class="tech-item">
+          <span class="tech-icon">🎨</span>
+          <div>
+            <div class="tech-name">IBM Plex Sans Arabic</div>
+            <div class="tech-desc">خط عربي RTL</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const APP_URL = 'http://localhost:3001';
+let autoTimer = null;
+
+async function checkServer() {
+  const dot = document.getElementById('dot');
+  const lbl = document.getElementById('status-lbl');
+  const msg = document.getElementById('status-msg');
+  const btn = document.getElementById('btn-go');
+  const btnTxt = document.getElementById('btn-text');
+  const spinner = document.getElementById('spinner');
+  const cmdSection = document.getElementById('cmd-section');
+  const countdown = document.getElementById('countdown');
+
+  // Reset
+  dot.className = 'dot checking';
+  lbl.textContent = 'جاري التحقق من السيرفر...';
+  msg.textContent = 'localhost:3000';
+  btn.disabled = true;
+  spinner.style.display = 'block';
+  btnTxt.textContent = 'جاري الفحص...';
+  cmdSection.classList.remove('show');
+  countdown.style.display = 'none';
+  clearInterval(autoTimer);
+
+  try {
+    const ctrl = new AbortController();
+    const timeout = setTimeout(() => ctrl.abort(), 3000);
+    const res = await fetch(APP_URL, { signal: ctrl.signal, mode: 'no-cors' });
+    clearTimeout(timeout);
+    // no-cors always gives opaque response — if we get here, server is up
+    onOnline();
+  } catch(e) {
+    // Try HEAD request as fallback
+    try {
+      await fetch(APP_URL + '/api/dashboard/summary', {
+        method: 'HEAD',
+        signal: AbortSignal.timeout(2000)
+      });
+      onOnline();
+    } catch {
+      onOffline();
+    }
+  }
+}
+
+function onOnline() {
+  const dot = document.getElementById('dot');
+  const lbl = document.getElementById('status-lbl');
+  const msg = document.getElementById('status-msg');
+  const btn = document.getElementById('btn-go');
+  const btnTxt = document.getElementById('btn-text');
+  const spinner = document.getElementById('spinner');
+  const countdown = document.getElementById('countdown');
+  const sec = document.getElementById('sec');
+
+  dot.className = 'dot online';
+  lbl.textContent = 'السيرفر يعمل بنجاح ✓';
+  msg.textContent = 'localhost:3001 — جاهز';
+  btn.disabled = false;
+  spinner.style.display = 'none';
+  btnTxt.textContent = 'فتح التطبيق';
+  countdown.style.display = 'block';
+
+  // Auto redirect countdown
+  let n = 3;
+  sec.textContent = n;
+  autoTimer = setInterval(() => {
+    n--;
+    sec.textContent = n;
+    if (n <= 0) {
+      clearInterval(autoTimer);
+      goToApp();
+    }
+  }, 1000);
+}
+
+function onOffline() {
+  const dot = document.getElementById('dot');
+  const lbl = document.getElementById('status-lbl');
+  const msg = document.getElementById('status-msg');
+  const btn = document.getElementById('btn-go');
+  const btnTxt = document.getElementById('btn-text');
+  const spinner = document.getElementById('spinner');
+  const cmdSection = document.getElementById('cmd-section');
+
+  dot.className = 'dot offline';
+  lbl.textContent = 'السيرفر غير مشغّل';
+  msg.textContent = 'شغّل السيرفر أولاً من CMD';
+  btn.disabled = false;
+  spinner.style.display = 'none';
+  btnTxt.textContent = 'فتح التطبيق (بعد التشغيل)';
+  cmdSection.classList.add('show');
+}
+
+function goToApp() {
+  clearInterval(autoTimer);
+  window.open(APP_URL, '_blank') || (window.location.href = APP_URL);
+}
+
+function copyCmd(id, btn) {
+  const txt = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(txt).then(() => {
+    btn.textContent = 'تم ✓';
+    btn.classList.add('done');
+    setTimeout(() => { btn.textContent = 'نسخ'; btn.classList.remove('done'); }, 2000);
+  });
+}
+
+// Start check on load
+checkServer();
+
+// Re-check every 8 seconds if offline
+setInterval(() => {
+  const dot = document.getElementById('dot');
+  if (dot.className.includes('offline')) checkServer();
+}, 8000);
+</script>
+</body>
+</html>
